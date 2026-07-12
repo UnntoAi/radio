@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>收音机 · Radio</title>
+<!-- 朋友圈分享卡片预览 -->
+<meta property="og:title" content="收音机 · Radio" />
+<meta property="og:description" content="一款精美的在线收音机，涵盖央广电台、凤凰资讯、SomaFM 等 19 个频道，随时随地收听世界。" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=1200&h=630&fit=crop" />
+<meta property="og:url" content="" />
+<style>
+  :root{
+    --bg:#f4f4f6;
+    --card:#ffffff;
+    --ink:#1d1d1f;
+    --muted:#9a9aa2;
+    --line:#ececf0;
+    --track:#e9e9ee;
+    --accent:#ff6a2c;
+    --accent-soft:#fff1ea;
+    --shadow:0 18px 50px rgba(20,20,40,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    padding:28px 16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .radio{
+    width:100%;max-width:880px;background:var(--card);
+    border-radius:28px;box-shadow:var(--shadow);
+    padding:30px 34px 26px;
+    position:relative;overflow:hidden;
+  }
+  /* header */
+  .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.5px;}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 0 rgba(255,106,44,.5);}
+  .brand .dot.on{animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,106,44,.5);}70%{box-shadow:0 0 0 9px rgba(255,106,44,0);}100%{box-shadow:0 0 0 0 rgba(255,106,44,0);}}
+  .brand small{color:var(--muted);font-weight:500;letter-spacing:2px;font-size:11px;}
+  .status{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px;}
+  .status .led{width:7px;height:7px;border-radius:50%;background:#cfcfd6;}
+  .status .led.live{background:#34c759;}
+  .status .led.buff{background:#ffcc00;animation:blink 1s infinite;}
+  @keyframes blink{50%{opacity:.3;}}
+
+  /* display */
+  .display{text-align:center;padding:6px 0 4px;}
+  .freq{font-size:74px;font-weight:600;line-height:1;letter-spacing:-1px;
+    font-variant-numeric:tabular-nums;}
+  .freq .unit{font-size:22px;color:var(--muted);font-weight:500;margin-left:8px;letter-spacing:0;}
+  .station{margin-top:10px;font-size:24px;font-weight:600;}
+  .meta{margin-top:6px;display:flex;gap:8px;justify-content:center;align-items:center;}
+  .tag{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;}
+  .cat{font-size:13px;color:var(--muted);}
+
+  /* tuner */
+  .tuner{margin:26px 0 8px;position:relative;padding:0 2px;}
+  .scale{position:relative;height:54px;}
+  .rail{position:absolute;left:0;right:0;top:30px;height:6px;background:var(--track);border-radius:99px;}
+  .fill{position:absolute;left:0;top:30px;height:6px;background:var(--accent);border-radius:99px;
+    width:0;transition:width .45s cubic-bezier(.22,1,.36,1);}
+  .tick{position:absolute;top:30px;width:1px;height:6px;background:#d4d4da;}
+  .tick.major{height:14px;top:26px;background:#bcbcc4;}
+  .tlabel{position:absolute;top:2px;transform:translateX(-50%);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .needle{position:absolute;top:14px;width:3px;height:38px;background:var(--accent);border-radius:3px;
+    transform:translateX(-50%);transition:left .45s cubic-bezier(.22,1,.36,1);}
+  .needle::after{content:"";position:absolute;left:50%;top:-7px;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--accent);}
+  .freqflag{position:absolute;top:-20px;transform:translateX(-50%);font-size:12px;font-weight:600;color:var(--accent);
+    font-variant-numeric:tabular-nums;transition:left .45s cubic-bezier(.22,1,.36,1);white-space:nowrap;}
+
+  /* controls */
+  .controls{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:6px;}
+  .tune{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink);
+    transition:transform .12s,background .2s,border-color .2s;}
+  .tune:hover{background:#fafafa;border-color:#dddde3;}
+  .tune:active{transform:scale(.92);}
+  .tune svg{width:22px;height:22px;}
+  .play{width:84px;height:84px;border-radius:50%;border:none;background:var(--accent);color:#fff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(255,106,44,.35);
+    transition:transform .12s,box-shadow .2s;}
+  .play:hover{box-shadow:0 12px 30px rgba(255,106,44,.45);}
+  .play:active{transform:scale(.93);}
+  .play svg{width:34px;height:34px;}
+
+  /* volume */
+  .vol{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px;color:var(--muted);}
+  .vol svg{width:18px;height:18px;}
+  .vol input[type=range]{-webkit-appearance:none;appearance:none;width:220px;height:4px;border-radius:99px;
+    background:var(--track);outline:none;}
+  .vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:var(--accent);cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+  .vol input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);
+    cursor:pointer;border:3px solid #fff;}
+
+  /* list */
+  .listwrap{margin-top:24px;border-top:1px solid var(--line);padding-top:14px;}
+  .listhead{font-size:12px;color:var(--muted);letter-spacing:1px;margin-bottom:8px;display:flex;justify-content:space-between;}
+  .list{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;max-height:188px;overflow-y:auto;padding-right:4px;}
+  .list::-webkit-scrollbar{width:6px;}
+  .list::-webkit-scrollbar-thumb{background:#e2e2e8;border-radius:99px;}
+  .item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;cursor:pointer;
+    transition:background .15s;font-size:14px;}
+  .item:hover{background:#f6f6f8;}
+  .item.active{background:var(--accent-soft);}
+  .item .fq{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;width:42px;flex:none;}
+  .item.active .fq{color:var(--accent);font-weight:600;}
+  .item .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .item .badge{font-size:10px;padding:1px 7px;border-radius:99px;background:#f0f0f3;color:#8a8a92;font-weight:600;}
+  .item.active .badge{background:#ffe3d4;color:var(--accent);}
+
+  .hint{text-align:center;color:var(--muted);font-size:12px;margin-top:14px;}
+  kbd{background:#f0f0f3;border-radius:5px;padding:1px 7px;font-size:11px;font-family:inherit;color:#666;border:1px solid #e3e3e8;}
+
+  @media(max-width:560px){
+    .radio{padding:22px 18px 20px;border-radius:22px;}
+    .freq{font-size:58px;}
+    .station{font-size:20px;}
+    .list{grid-template-columns:1fr;max-height:200px;}
+    .controls{gap:18px;}
+  }
+</style>
+</head>
+<body>
+  <div class="radio">
+    <div class="head">
+      <div class="brand"><span class="dot" id="brandDot"></span>收音机<small>RADIO</small></div>
+      <div class="status"><span class="led" id="led"></span><span id="statusText">待机</span></div>
+    </div>
+
+    <div class="display">
+      <div class="freq"><span id="freqText">87.5</span><span class="unit">MHz</span></div>
+      <div class="station" id="stationText">中国之声</div>
+      <div class="meta"><span class="tag" id="langTag">中文</span><span class="cat" id="catText">新闻 · 资讯</span></div>
+    </div>
+
+    <div class="tuner">
+      <div class="scale" id="scale">
+        <div class="rail"></div>
+        <div class="fill" id="fill"></div>
+        <div class="needle" id="needle"></div>
+        <div class="freqflag" id="freqflag">87.5</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="tune" id="prevBtn" title="上一台（↓）" aria-label="上一台">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button class="play" id="playBtn" title="播放 / 暂停" aria-label="播放">
+        <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <button class="tune" id="nextBtn" title="下一台（↑）" aria-label="下一台">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="vol">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+      <input type="range" id="vol" min="0" max="100" value="80" />
+    </div>
+
+    <div class="listwrap">
+      <div class="listhead"><span>频道列表</span><span id="countText">19 / 19</span></div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="hint">使用 <kbd>↑</kbd> <kbd>↓</kbd> 方向键切换电台 · 点击列表直接选台</div>
+  </div>
+
+<script src="vendor/hls.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  const FM_MIN = 87.0, FM_MAX = 108.0;
+
+  const STATIONS = [
+    {name:"中国之声",       freq:87.5, lang:"中文", cat:"新闻 · 资讯",     url:"https://lhttp.qtfm.cn/live/15318317/64k.mp3"},
+    {name:"经济之声",       freq:88.8, lang:"中文", cat:"财经 · 资讯",     url:"http://ngcdn002.cnr.cn/live/jjzs/index.m3u8"},
+    {name:"凤凰卫视资讯台", freq:90.0, lang:"中文", cat:"新闻",           url:"http://playtv-live.ifeng.com/live/06OLEEWQKN4_audio.m3u8"},
+    {name:"CCTV-13 新闻",   freq:91.2, lang:"中文", cat:"新闻伴音",       url:"https://piccpndali.v.myalicdn.com/audio/cctv13_2.m3u8"},
+    {name:"CCTV-4 中文国际",freq:92.5, lang:"中文", cat:"国际 · 新闻",    url:"https://piccpndali.v.myalicdn.com/audio/cctv4_2.m3u8"},
+    {name:"CRI 环球资讯",    freq:93.8, lang:"中文", cat:"国际资讯",       url:"https://sk.cri.cn/905.m3u8"},
+    {name:"CRI 中文环球",    freq:95.0, lang:"中文", cat:"国际广播",       url:"http://sk.cri.cn/hyhq.m3u8"},
+    {name:"怀集音乐之声",   freq:96.2, lang:"中文", cat:"流行音乐",       url:"https://lhttp.qingting.fm/live/4804/64k.mp3"},
+    {name:"清晨音乐台",     freq:97.5, lang:"中文", cat:"轻松音乐",       url:"http://lhttp.qingting.fm/live/4915/64k.mp3"},
+    {name:"两广之声音乐台", freq:98.8, lang:"中文", cat:"音乐",           url:"https://lhttp.qtfm.cn/live/20500149/64k.mp3"},
+    {name:"AsiaFM 粤语台",  freq:100.0,lang:"中文", cat:"粤语音乐",       url:"https://lhttp.qtfm.cn/live/15318569/64k.mp3"},
+    {name:"国际新闻",       freq:101.2,lang:"中文", cat:"新闻",           url:"https://lhttp.qtfm.cn/live/20500172/64k.mp3"},
+    {name:"华语金曲500首",  freq:102.4,lang:"中文", cat:"经典老歌",       url:"http://ls.qingting.fm/live/3412131.m3u8?bitrate=64"},
+    {name:"德云社相声",     freq:103.6,lang:"中文", cat:"相声",           url:"https://stream.zeno.fm/yqawwmweq8mtv"},
+    {name:"Groove Salad",   freq:104.8,lang:"EN",   cat:"Chill / Electronica", url:"https://ice1.somafm.com/groovesalad-128-mp3"},
+    {name:"Drone Zone",     freq:106.0,lang:"EN",   cat:"Ambient / Space",     url:"https://ice1.somafm.com/dronezone-128-mp3"},
+    {name:"Indie Pop Rocks",freq:106.8,lang:"EN",   cat:"Indie Pop",           url:"https://ice1.somafm.com/indiepop-128-mp3"},
+    {name:"Lush",           freq:107.6,lang:"EN",   cat:"Vocal / Dream Pop",   url:"https://ice1.somafm.com/lush-128-mp3"},
+    {name:"Secret Agent",   freq:108.0,lang:"EN",   cat:"Jazz / Swing",        url:"https://ice1.somafm.com/secretagent-128-mp3"},
+  ];
+  const FM_SPAN = FM_MAX - FM_MIN;
+
+  const audio = new Audio();
+  audio.preload = "none";
+  let hls = null;
+  let current = 0;
+  let isPlaying = false;
+
+  // Vercel Serverless Function 代理（替代本地 /p?u= 代理）
+  const proxied = u => '/api/proxy?url=' + encodeURIComponent(u);
+
+  const $ = id => document.getElementById(id);
+  const freqText=$("freqText"), stationText=$("stationText"), langTag=$("langTag"), catText=$("catText");
+  const needle=$("needle"), fill=$("fill"), freqflag=$("freqflag"), scale=$("scale");
+  const led=$("led"), statusText=$("statusText"), brandDot=$("brandDot");
+  const playBtn=$("playBtn"), playIcon=$("playIcon"), pauseIcon=$("pauseIcon");
+  const prevBtn=$("prevBtn"), nextBtn=$("nextBtn"), vol=$("vol"), listEl=$("list"), countText=$("countText");
+
+  (function buildScale(){
+    for(let f=Math.ceil(FM_MIN); f<=FM_MAX; f++){
+      const major = (f%2===0);
+      const tick=document.createElement("div");
+      tick.className="tick"+(major?" major":"");
+      tick.style.left=((f-FM_MIN)/FM_SPAN*100)+"%";
+      scale.appendChild(tick);
+      if(major){
+        const lab=document.createElement("div");
+        lab.className="tlabel";
+        lab.style.left=((f-FM_MIN)/FM_SPAN*100)+"%";
+        lab.textContent=f.toFixed(0);
+        scale.appendChild(lab);
+      }
+    }
+  })();
+
+  STATIONS.forEach((s,i)=>{
+    const it=document.createElement("div");
+    it.className="item";
+    it.dataset.i=i;
+    it.innerHTML='<span class="fq">'+s.freq.toFixed(1)+'</span>'+
+                 '<span class="nm">'+s.name+'</span>'+
+                 '<span class="badge">'+(s.lang==="中文"?"中":"EN")+'</span>';
+    it.addEventListener("click",()=>select(i,true));
+    listEl.appendChild(it);
+  });
+  countText.textContent = STATIONS.length+" / "+STATIONS.length;
+
+  function fmtFreq(f){return f.toFixed(1);}
+
+  function render(){
+    const s=STATIONS[current];
+    freqText.textContent=fmtFreq(s.freq);
+    stationText.textContent=s.name;
+    langTag.textContent=s.lang;
+    catText.textContent=s.cat;
+    const pct=(s.freq-FM_MIN)/FM_SPAN*100;
+    needle.style.left=pct+"%";
+    fill.style.width=pct+"%";
+    freqflag.style.left=pct+"%";
+    freqflag.textContent=fmtFreq(s.freq);
+    Array.from(listEl.children).forEach((el,i)=>el.classList.toggle("active",i===current));
+    listEl.children[current].scrollIntoView({block:"nearest"});
+  }
+
+  function setStatus(state){
+    led.className="led";
+    brandDot.classList.remove("on");
+    if(state==="live"){led.classList.add("live");brandDot.classList.add("on");statusText.textContent="正在播放";}
+    else if(state==="buff"){led.classList.add("buff");statusText.textContent="缓冲中…";}
+    else if(state==="paused"){statusText.textContent="已暂停";}
+    else if(state==="error"){statusText.textContent="无法播放该电台";}
+    else {statusText.textContent="待机";}
+  }
+
+  function stopStream(){
+    if(hls){hls.destroy();hls=null;}
+    try{audio.pause();}catch(e){}
+    audio.removeAttribute("src");
+    audio.load();
+  }
+
+  function loadAndPlay(s){
+    stopStream();
+    if(s.url.indexOf(".m3u8")>-1){
+      if(window.Hls && Hls.isSupported()){
+        hls=new Hls({lowLatencyMode:false, capLevelToPlayerSize:true});
+        hls.loadSource(proxied(s.url));
+        hls.attachMedia(audio);
+        hls.on(Hls.Events.MANIFEST_PARSED,()=>audio.play().catch(()=>{}));
+        hls.on(Hls.Events.ERROR,(_,d)=>{
+          if(d.fatal){
+            if(d.type==="networkError"){hls.startLoad();}
+            else {setStatus("error");}
+          }
+        });
+      } else if(audio.canPlayType("application/vnd.apple.mpegurl")){
+        audio.src=proxied(s.url); audio.play().catch(()=>{});
+      } else { setStatus("error"); }
+    } else {
+      audio.src=proxied(s.url);
+      audio.play().catch(()=>{});
+    }
+  }
+
+  function updatePlayIcon(){
+    playIcon.style.display=isPlaying?"none":"block";
+    pauseIcon.style.display=isPlaying?"block":"none";
+    playBtn.setAttribute("aria-label",isPlaying?"暂停":"播放");
+  }
+
+  function select(i,autoplay){
+    current=(i+STATIONS.length)%STATIONS.length;
+    render();
+    if(autoplay || isPlaying){
+      isPlaying=true; updatePlayIcon(); setStatus("buff");
+      loadAndPlay(STATIONS[current]);
+    }
+  }
+
+  function togglePlay(){
+    if(isPlaying){
+      isPlaying=false; updatePlayIcon(); stopStream(); setStatus("paused");
+    } else {
+      isPlaying=true; updatePlayIcon(); setStatus("buff"); loadAndPlay(STATIONS[current]);
+    }
+  }
+
+  audio.addEventListener("playing",()=>setStatus("live"));
+  audio.addEventListener("waiting",()=>setStatus("buff"));
+  audio.addEventListener("stalled",()=>setStatus("buff"));
+  audio.addEventListener("pause",()=>{ if(isPlaying){/*ignore*/} });
+  audio.addEventListener("error",()=>{ if(isPlaying) setStatus("error"); });
+
+  playBtn.addEventListener("click",togglePlay);
+  prevBtn.addEventListener("click",()=>select(current-1,false));
+  nextBtn.addEventListener("click",()=>select(current+1,false));
+  vol.addEventListener("input",()=>{audio.volume=vol.value/100;});
+  audio.volume=vol.value/100;
+
+  document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowUp"){e.preventDefault();select(current+1,false);}
+    else if(e.key==="ArrowDown"){e.preventDefault();select(current-1,false);}
+    else if(e.key===" "||e.key==="Enter"){e.preventDefault();togglePlay();}
+  });
+
+  render(); setStatus("idle"); updatePlayIcon();
+})();
+</script>
+</body>
+</html>
